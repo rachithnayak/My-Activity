@@ -7,6 +7,7 @@ const TABS = [
   { id: "movie", label: "Movies", active: "bg-red-600 text-white" },
   { id: "anime", label: "Anime", active: "bg-purple-600 text-white" },
   { id: "game", label: "Games", active: "bg-teal-600 text-white" },
+  { id: "series", label: "Series", active: "bg-red-600 text-white" },
 ];
 
 function MyList() {

@@ -10,6 +10,8 @@ import Home from "./pages/Home";
 import Nav from "./components/Nav";
 import Footer from "./components/Footer";
 import Backdrop from "./components/Backdrop";
+import Series from "./pages/Series";
+import SeriesDetails from "./pages/SeriesDetails";
 
 function App() {
   return (
@@ -26,6 +28,8 @@ function App() {
           <Route path="/games" element={<Games />} />
           <Route path="/game/:id" element={<GameDetails />} />
           <Route path="/list" element={<MyList />} />
+          <Route path="/series" element={<Series />} />
+          <Route path="/series/:id" element={<SeriesDetails />} />
         </Routes>
         <Footer />
       </main>

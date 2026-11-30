@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Home, Clapperboard, Moon, Gamepad2, Bookmark } from "lucide-react";
+import { Home, Clapperboard, Tv, Moon, Gamepad2, Bookmark } from "lucide-react";
 import { useList } from "../context/ListContext";
 
 const links = [
@@ -13,6 +13,7 @@ const links = [
   { to: "/anime", label: "Anime", Icon: Moon, active: "text-purple-400" },
   { to: "/games", label: "Games", Icon: Gamepad2, active: "text-teal-400" },
   { to: "/list", label: "My List", Icon: Bookmark, active: "text-white" },
+  { to: "/series", label: "Series", Icon: Tv, active: "text-red-400" },
 ];
 
 function Nav() {
