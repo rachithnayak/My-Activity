@@ -1,6 +1,13 @@
 import { useState, useEffect } from "react";
 import Card from "../components/Card";
-import { getAnimeList } from "../api/jikan";
+import { getAnimeList, getMangaList } from "../api/jikan";
+
+const KINDS = [
+  { id: "anime", label: "Anime" },
+  { id: "manga", label: "Manga", subtype: "manga" },
+  { id: "manhwa", label: "Manhwa", subtype: "manhwa" },
+  { id: "manhua", label: "Manhua", subtype: "manhua" },
+];
 
 const TABS = [
   { id: "popular", label: "Popular", sort: "popularityRank" },
@@ -14,9 +21,10 @@ const TABS = [
 ];
 
 function Anime() {
+  const [kind, setKind] = useState(KINDS[0]);
   const [tab, setTab] = useState(TABS[0]);
   const [query, setQuery] = useState("");
-  const [anime, setAnime] = useState([]);
+  const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -28,15 +36,27 @@ function Anime() {
 
     const timer = setTimeout(
       () => {
-        getAnimeList({
-          sort: tab.sort,
-          status: tab.status,
-          search: query,
-          page,
-        })
-          .then(({ items, hasMore }) => {
-            setAnime((prev) => (page === 1 ? items : [...prev, ...items]));
-            setHasMore(hasMore);
+        const request =
+          kind.id === "anime"
+            ? getAnimeList({
+                sort: tab.sort,
+                status: tab.status,
+                search: query,
+                page,
+              })
+            : getMangaList({
+                sort: tab.sort,
+                subtype: kind.subtype,
+                search: query,
+                page,
+              });
+
+        request
+          .then((result) => {
+            setItems((prev) =>
+              page === 1 ? result.items : [...prev, ...result.items],
+            );
+            setHasMore(result.hasMore);
           })
           .catch((err) => setError(err.message))
           .finally(() => setLoading(false));
@@ -45,27 +65,59 @@ function Anime() {
     );
 
     return () => clearTimeout(timer);
-  }, [tab, query, page]);
+  }, [kind, tab, query, page]);
+
+  function reset() {
+    setPage(1);
+    setItems([]);
+  }
+
+  function changeKind(k) {
+    setKind(k);
+    // "Airing Now" only exists for anime
+    if (k.id !== "anime" && tab.id === "airing") setTab(TABS[0]);
+    reset();
+  }
 
   function changeTab(t) {
     setTab(t);
-    setPage(1);
-    setAnime([]);
+    reset();
   }
 
   function changeQuery(text) {
     setQuery(text);
-    setPage(1);
-    setAnime([]);
+    reset();
   }
+
+  const visibleTabs =
+    kind.id === "anime" ? TABS : TABS.filter((t) => t.id !== "airing");
 
   return (
     <div className="p-4">
-      <h1 className="text-4xl font-bold">Anime</h1>
-      <p className="mb-4 text-gray-400">Discover your next anime.</p>
+      <h1 className="text-4xl font-bold">{kind.label}</h1>
+      <p className="mb-4 text-gray-400">
+        Discover your next {kind.label.toLowerCase()}.
+      </p>
+
+      <div className="mb-4 flex flex-wrap gap-2">
+        {KINDS.map((k) => (
+          <button
+            key={k.id}
+            onClick={() => changeKind(k)}
+            className={`rounded-full border px-5 py-1.5 text-sm ${
+              kind.id === k.id
+                ? "border-purple-500 bg-purple-600 text-white"
+                : "border-white/10 text-gray-300"
+            }`}
+          >
+            {k.label}
+          </button>
+        ))}
+      </div>
+
       <input
-        className="mb-4 w-full rounded border p-2"
-        placeholder="Search anime..."
+        className="mb-4 w-full rounded-full border border-white/10 bg-white/5 px-4 py-2"
+        placeholder={`Search ${kind.label.toLowerCase()}...`}
         value={query}
         onChange={(e) => changeQuery(e.target.value)}
       />
@@ -74,7 +126,7 @@ function Anime() {
         <h2 className="mb-4 text-xl font-bold">Results for "{query}"</h2>
       ) : (
         <div className="mb-4 flex flex-wrap gap-2">
-          {TABS.map((t) => (
+          {visibleTabs.map((t) => (
             <button
               key={t.id}
               onClick={() => changeTab(t)}
@@ -88,19 +140,19 @@ function Anime() {
         </div>
       )}
 
-      {error && <p>Could not load anime: {error}</p>}
+      {error && <p>Could not load: {error}</p>}
       {loading && page === 1 && <p>Loading...</p>}
-      {!loading && !error && anime.length === 0 && <p>No anime found</p>}
+      {!loading && !error && items.length === 0 && <p>Nothing found</p>}
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-6">
-        {anime.map((a, i) => (
-          <Card key={`${a.id}-${i}`} item={a} />
+        {items.map((a, i) => (
+          <Card key={`${a.type}-${a.id}-${i}`} item={a} />
         ))}
       </div>
 
-      {anime.length > 0 && hasMore && (
+      {items.length > 0 && hasMore && (
         <button
-          className="mx-auto mt-6 block rounded bg-purple-600 px-6 py-2 text-white"
+          className="mx-auto mt-6 block rounded-full bg-purple-600 px-6 py-2 text-white"
           onClick={() => setPage(page + 1)}
           disabled={loading}
         >

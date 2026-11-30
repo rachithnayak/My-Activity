@@ -13,7 +13,8 @@ function toItem(a) {
     poster: a.attributes.posterImage?.medium ?? null,
     type: "anime",
     rating: toRating(a.attributes.averageRating),
-    backdrop: a.attributes.coverImage?.large ?? a.attributes.posterImage?.large ?? null,
+    backdrop:
+      a.attributes.coverImage?.large ?? a.attributes.posterImage?.large ?? null,
     overview: a.attributes.synopsis,
   };
 }
@@ -68,5 +69,60 @@ export async function getAnimeById(id) {
     episodes: a.attributes.episodeCount,
     rating: toRating(a.attributes.averageRating),
     synopsis: a.attributes.synopsis,
+  };
+}
+
+function toMangaItem(m) {
+  return {
+    id: Number(m.id),
+    title: m.attributes.canonicalTitle,
+    poster: m.attributes.posterImage?.medium ?? null,
+    type: "manga",
+    rating: toRating(m.attributes.averageRating),
+    backdrop:
+      m.attributes.coverImage?.large ?? m.attributes.posterImage?.large ?? null,
+    overview: m.attributes.synopsis,
+  };
+}
+
+export async function getMangaList({
+  sort,
+  subtype = "",
+  search = "",
+  page = 1,
+}) {
+  const params = new URLSearchParams();
+  params.set("page[limit]", 20);
+  params.set("page[offset]", (page - 1) * 20);
+  if (search) params.set("filter[text]", search);
+  else params.set("sort", sort);
+  if (subtype && !search) params.set("filter[subtype]", subtype);
+
+  const res = await fetch(`${BASE}/manga?${params}`, { headers: HEADERS });
+  if (!res.ok) throw new Error(`Kitsu error ${res.status}`);
+  const json = await res.json();
+
+  return {
+    items: json.data.map(toMangaItem),
+    hasMore: Boolean(json.links?.next),
+  };
+}
+
+export async function getMangaById(id) {
+  const res = await fetch(`${BASE}/manga/${id}`, { headers: HEADERS });
+  if (!res.ok) throw new Error(`Kitsu error ${res.status}`);
+  const json = await res.json();
+  const m = json.data;
+  return {
+    id: Number(m.id),
+    title: m.attributes.canonicalTitle,
+    poster:
+      m.attributes.posterImage?.large ??
+      m.attributes.posterImage?.medium ??
+      null,
+    year: m.attributes.startDate?.slice(0, 4),
+    chapters: m.attributes.chapterCount,
+    rating: toRating(m.attributes.averageRating),
+    synopsis: m.attributes.synopsis,
   };
 }

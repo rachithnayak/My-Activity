@@ -6,6 +6,13 @@ const GLOWS = {
   games: "rgba(20, 184, 166, 0.25)",
 };
 
+const section =
+  pathname.startsWith("/anime") || pathname.startsWith("/manga")
+    ? "anime"
+    : pathname.startsWith("/game")
+      ? "games"
+      : "movies";
+
 function Backdrop() {
   const { pathname } = useLocation();
   const section = pathname.startsWith("/anime")

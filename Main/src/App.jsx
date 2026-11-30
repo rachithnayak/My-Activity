@@ -12,6 +12,7 @@ import Footer from "./components/Footer";
 import Backdrop from "./components/Backdrop";
 import Series from "./pages/Series";
 import SeriesDetails from "./pages/SeriesDetails";
+import MangaDetails from "./pages/MangaDetails";
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
           <Route path="/list" element={<MyList />} />
           <Route path="/series" element={<Series />} />
           <Route path="/series/:id" element={<SeriesDetails />} />
+          <Route path="/manga/:id" element={<MangaDetails />} />
         </Routes>
         <Footer />
       </main>
