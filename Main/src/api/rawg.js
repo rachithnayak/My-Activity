@@ -8,10 +8,18 @@ function toItem(g) {
     poster: g.background_image,
     type: "game",
     rating: g.rating,
+    backdrop: g.background_image,
+    overview: "",
   };
 }
 
-export async function getGames({ ordering, page = 1, search = "", dates = "", platforms = "" }) {
+export async function getGames({
+  ordering,
+  page = 1,
+  search = "",
+  dates = "",
+  platforms = "",
+}) {
   const params = new URLSearchParams({
     key: KEY,
     page,
@@ -33,7 +41,9 @@ export async function getGames({ ordering, page = 1, search = "", dates = "", pl
 }
 
 export async function getPopularGames() {
-  const res = await fetch(`${BASE}/games?key=${KEY}&ordering=-added&page_size=20`);
+  const res = await fetch(
+    `${BASE}/games?key=${KEY}&ordering=-added&page_size=20`,
+  );
   if (!res.ok) throw new Error(`RAWG error ${res.status}`);
   const json = await res.json();
   return json.results.map(toItem);

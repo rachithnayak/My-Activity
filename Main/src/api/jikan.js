@@ -13,10 +13,17 @@ function toItem(a) {
     poster: a.attributes.posterImage?.medium ?? null,
     type: "anime",
     rating: toRating(a.attributes.averageRating),
+    backdrop: a.attributes.coverImage?.large ?? a.attributes.posterImage?.large ?? null,
+    overview: a.attributes.synopsis,
   };
 }
 
-export async function getAnimeList({ sort, status = "", search = "", page = 1 }) {
+export async function getAnimeList({
+  sort,
+  status = "",
+  search = "",
+  page = 1,
+}) {
   const params = new URLSearchParams();
   params.set("page[limit]", 20);
   params.set("page[offset]", (page - 1) * 20);
@@ -37,10 +44,9 @@ export async function getAnimeList({ sort, status = "", search = "", page = 1 })
 }
 
 export async function getTopAnime() {
-  const res = await fetch(
-    `${BASE}/anime?page[limit]=20&sort=popularityRank`,
-    { headers: HEADERS },
-  );
+  const res = await fetch(`${BASE}/anime?page[limit]=20&sort=popularityRank`, {
+    headers: HEADERS,
+  });
   if (!res.ok) throw new Error(`Kitsu error ${res.status}`);
   const json = await res.json();
   return json.data.map(toItem);
@@ -55,7 +61,9 @@ export async function getAnimeById(id) {
     id: Number(a.id),
     title: a.attributes.canonicalTitle,
     poster:
-      a.attributes.posterImage?.large ?? a.attributes.posterImage?.medium ?? null,
+      a.attributes.posterImage?.large ??
+      a.attributes.posterImage?.medium ??
+      null,
     year: a.attributes.startDate?.slice(0, 4),
     episodes: a.attributes.episodeCount,
     rating: toRating(a.attributes.averageRating),

@@ -14,10 +14,13 @@ function toItem(m) {
     poster: m.poster_path,
     type: "movie",
     rating: m.vote_average,
+    backdrop: m.backdrop_path
+      ? `https://image.tmdb.org/t/p/w1280${m.backdrop_path}`
+      : null,
+    overview: m.overview,
   };
 }
 
-// fetchers live outside the component so they never change
 function getPopularMovies() {
   return fetch(`${BASE}/movie/popular?api_key=${KEY}`)
     .then((r) => {
@@ -27,7 +30,6 @@ function getPopularMovies() {
     .then((d) => d.results.map(toItem));
 }
 
-// each row loads on its own, so one failing API can't break the others
 function useRow(fetcher) {
   const [state, setState] = useState({ items: [], loading: true, error: null });
 
@@ -49,8 +51,15 @@ function Home() {
   const anime = useRow(getTopAnime);
   const games = useRow(getPopularGames);
 
+  // slides must live INSIDE Home, after the three useRow lines
+  const slides = [movies.items, anime.items, games.items]
+    .map((list) => list.find((x) => x.backdrop))
+    .filter(Boolean);
+
   return (
     <div className="p-4 md:p-8">
+      {slides.length > 0 && <Hero slides={slides} />}
+
       <Row
         title="Movies"
         subtitle="Popular right now"
