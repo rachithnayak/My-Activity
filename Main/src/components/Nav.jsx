@@ -9,6 +9,7 @@ const groups = [
     label: "Movies",
     Icon: Clapperboard,
     color: "text-red-400",
+    pill: "bg-red-600 text-white",
     match: ["/movies", "/series"],
     children: [
       { to: "/movies", label: "Movies" },
@@ -20,6 +21,7 @@ const groups = [
     label: "Anime",
     Icon: Moon,
     color: "text-purple-400",
+    pill: "bg-purple-600 text-white",
     match: ["/anime", "/manga", "/manhwa", "/manhua"],
     children: [
       { to: "/anime", label: "Anime" },
@@ -64,14 +66,22 @@ function Nav() {
         const active = g.exact
           ? pathname === "/"
           : g.match.some((p) => pathname.startsWith(p));
+        const open = active && g.children;
 
         return (
-          <div key={g.to} className="flex flex-col">
+          <div
+            key={g.to}
+            className={`flex flex-col ${
+              open
+                ? "md:rounded-2xl md:border md:border-white/10 md:bg-white/5 md:p-1"
+                : ""
+            }`}
+          >
             <Link
               to={g.to}
               className={`relative flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-xs transition ${
                 active
-                  ? `bg-white/10 font-semibold ${g.color}`
+                  ? `font-semibold ${g.color} ${open ? "bg-white/10 md:bg-transparent" : "bg-white/10"}`
                   : "text-gray-400 hover:text-white"
               }`}
             >
@@ -85,17 +95,17 @@ function Nav() {
               )}
             </Link>
 
-            {/* sub-links appear under the active group (desktop only) */}
-            {active && g.children && (
-              <div className="mt-1 hidden flex-col gap-1 border-l border-white/10 pl-2 md:flex">
+            {/* sub-links: desktop only, centered pills inside the card */}
+            {open && (
+              <div className="hidden flex-col gap-1 pb-1 md:flex">
                 {g.children.map((c) => (
                   <Link
                     key={c.to}
                     to={c.to}
-                    className={`rounded-lg px-2 py-1 text-xs ${
+                    className={`rounded-full px-2 py-1.5 text-center text-xs transition ${
                       pathname.startsWith(c.to)
-                        ? `bg-white/10 font-semibold ${g.color}`
-                        : "text-gray-400 hover:text-white"
+                        ? `font-semibold ${g.pill}`
+                        : "text-gray-300 hover:bg-white/10"
                     }`}
                   >
                     {c.label}
