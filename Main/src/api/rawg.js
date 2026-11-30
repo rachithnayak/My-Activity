@@ -1,36 +1,62 @@
 const KEY = import.meta.env.VITE_RAWG_KEY;
 const BASE = "https://api.rawg.io/api";
 
+const iso = (d) => d.toISOString().slice(0, 10);
+const today = () => iso(new Date());
+const daysAgo = (n) => iso(new Date(Date.now() - n * 86400000));
+
+const ERAS = {
+  "2020s": "2020-01-01,2029-12-31",
+  "2010s": "2010-01-01,2019-12-31",
+  "2000s": "2000-01-01,2009-12-31",
+  older: "1970-01-01,1999-12-31",
+};
+
+// RAWG scores are 0-5, the rest of the app uses 0-10
+const toTen = (r) => (r ? Number((r * 2).toFixed(1)) : null);
+
 function toItem(g) {
   return {
     id: g.id,
     title: g.name,
     poster: g.background_image,
     type: "game",
-    rating: g.rating,
+    rating: toTen(g.rating),
     backdrop: g.background_image,
     overview: "",
   };
 }
 
 export async function getGames({
-  ordering,
-  page = 1,
+  tab = {},
+  filters = {},
   search = "",
-  dates = "",
-  platforms = "",
+  page = 1,
 }) {
-  const params = new URLSearchParams({
-    key: KEY,
-    page,
-    page_size: 20,
-    ordering,
-  });
-  if (search) params.set("search", search);
-  if (dates) params.set("dates", dates);
-  if (platforms) params.set("parent_platforms", platforms);
+  const p = new URLSearchParams({ key: KEY, page, page_size: 20 });
 
-  const res = await fetch(`${BASE}/games?${params}`);
+  if (search) {
+    p.set("search", search);
+  } else {
+    p.set("ordering", tab.ordering ?? "-added");
+
+    if (filters.era) p.set("dates", ERAS[filters.era]);
+    else if (tab.recent) p.set("dates", `${daysAgo(365)},${today()}`);
+
+    // "Rating 8+" = Metacritic 80+
+    if (filters.rating)
+      p.set("metacritic", `${Number(filters.rating) * 10},100`);
+    if (filters.genre) p.set("genres", filters.genre);
+    if (filters.platform) p.set("parent_platforms", filters.platform);
+
+    const tags = [];
+    if (filters.mode) tags.push(filters.mode);
+    if (filters.age === "under18") tags.push("family-friendly");
+    if (filters.age === "adult") tags.push("mature");
+    if (tags.length) p.set("tags", tags.join(","));
+  }
+
+  const res = await fetch(`${BASE}/games?${p}`);
   if (!res.ok) throw new Error(`RAWG error ${res.status}`);
   const json = await res.json();
 
@@ -40,13 +66,10 @@ export async function getGames({
   };
 }
 
+// used by the Home page row
 export async function getPopularGames() {
-  const res = await fetch(
-    `${BASE}/games?key=${KEY}&ordering=-added&page_size=20`,
-  );
-  if (!res.ok) throw new Error(`RAWG error ${res.status}`);
-  const json = await res.json();
-  return json.results.map(toItem);
+  const { items } = await getGames({ tab: { ordering: "-added" } });
+  return items;
 }
 
 export async function getGameById(id) {
@@ -59,7 +82,7 @@ export async function getGameById(id) {
     poster: g.background_image,
     released: g.released,
     playtime: g.playtime,
-    rating: g.rating,
+    rating: toTen(g.rating),
     description: g.description_raw,
   };
 }

@@ -1,30 +1,58 @@
-import { NavLink } from "react-router-dom";
-import { Home, Clapperboard, Tv, Moon, Gamepad2, Bookmark } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { Home, Clapperboard, Moon, Gamepad2, Bookmark } from "lucide-react";
 import { useList } from "../context/ListContext";
 
-const links = [
-  { to: "/", label: "Home", Icon: Home, active: "text-white" },
+const groups = [
+  { to: "/", label: "Home", Icon: Home, color: "text-white", exact: true },
   {
     to: "/movies",
     label: "Movies",
     Icon: Clapperboard,
-    active: "text-red-400",
+    color: "text-red-400",
+    match: ["/movies", "/series"],
+    children: [
+      { to: "/movies", label: "Movies" },
+      { to: "/series", label: "Series" },
+    ],
   },
-  { to: "/anime", label: "Anime", Icon: Moon, active: "text-purple-400" },
-  { to: "/games", label: "Games", Icon: Gamepad2, active: "text-teal-400" },
-  { to: "/list", label: "My List", Icon: Bookmark, active: "text-white" },
-  { to: "/series", label: "Series", Icon: Tv, active: "text-red-400" },
+  {
+    to: "/anime",
+    label: "Anime",
+    Icon: Moon,
+    color: "text-purple-400",
+    match: ["/anime", "/manga", "/manhwa", "/manhua"],
+    children: [
+      { to: "/anime", label: "Anime" },
+      { to: "/manga", label: "Manga" },
+      { to: "/manhwa", label: "Manhwa" },
+      { to: "/manhua", label: "Manhua" },
+    ],
+  },
+  {
+    to: "/games",
+    label: "Games",
+    Icon: Gamepad2,
+    color: "text-teal-400",
+    match: ["/game"],
+  },
+  {
+    to: "/list",
+    label: "My List",
+    Icon: Bookmark,
+    color: "text-white",
+    match: ["/list"],
+  },
 ];
 
 function Nav() {
   const { list } = useList();
+  const { pathname } = useLocation();
 
   return (
     <nav
       className="fixed bottom-0 left-0 right-0 z-10 flex justify-around border-t border-white/10 bg-black/60 px-2 py-2 text-white backdrop-blur
-                 md:top-0 md:right-auto md:w-28 md:flex-col md:items-stretch md:justify-start md:gap-3 md:border-r md:border-t-0 md:px-3 md:py-6"
+                 md:top-0 md:right-auto md:w-28 md:flex-col md:items-stretch md:justify-start md:gap-3 md:overflow-y-auto md:border-r md:border-t-0 md:px-3 md:py-6"
     >
-      {/* logo: desktop only */}
       <div className="mb-4 hidden flex-col items-center gap-1 text-red-500 md:flex">
         <span className="text-3xl leading-none">✦</span>
         <span className="text-[10px] font-semibold tracking-widest text-white">
@@ -32,29 +60,52 @@ function Nav() {
         </span>
       </div>
 
-      {links.map(({ to, label, Icon, active }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={to === "/"}
-          className={({ isActive }) =>
-            `relative flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-xs transition ${
-              isActive
-                ? `bg-white/10 font-semibold ${active}`
-                : "text-gray-400 hover:text-white"
-            }`
-          }
-        >
-          <Icon size={22} />
-          <span>{label}</span>
+      {groups.map((g) => {
+        const active = g.exact
+          ? pathname === "/"
+          : g.match.some((p) => pathname.startsWith(p));
 
-          {to === "/list" && list.length > 0 && (
-            <span className="absolute right-1 top-0 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">
-              {list.length}
-            </span>
-          )}
-        </NavLink>
-      ))}
+        return (
+          <div key={g.to} className="flex flex-col">
+            <Link
+              to={g.to}
+              className={`relative flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-xs transition ${
+                active
+                  ? `bg-white/10 font-semibold ${g.color}`
+                  : "text-gray-400 hover:text-white"
+              }`}
+            >
+              <g.Icon size={22} />
+              <span>{g.label}</span>
+
+              {g.to === "/list" && list.length > 0 && (
+                <span className="absolute right-1 top-0 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">
+                  {list.length}
+                </span>
+              )}
+            </Link>
+
+            {/* sub-links appear under the active group (desktop only) */}
+            {active && g.children && (
+              <div className="mt-1 hidden flex-col gap-1 border-l border-white/10 pl-2 md:flex">
+                {g.children.map((c) => (
+                  <Link
+                    key={c.to}
+                    to={c.to}
+                    className={`rounded-lg px-2 py-1 text-xs ${
+                      pathname.startsWith(c.to)
+                        ? `bg-white/10 font-semibold ${g.color}`
+                        : "text-gray-400 hover:text-white"
+                    }`}
+                  >
+                    {c.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </nav>
   );
 }

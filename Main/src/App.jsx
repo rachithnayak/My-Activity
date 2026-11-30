@@ -1,37 +1,64 @@
 import { Routes, Route } from "react-router-dom";
-import Movies from "./pages/Movies";
-import MovieDetails from "./pages/MovieDetails";
-import MyList from "./pages/MyList";
-import Anime from "./pages/Anime";
-import AnimeDetails from "./pages/AnimeDetails";
-import Games from "./pages/Games";
-import GameDetails from "./pages/GameDetails";
 import Home from "./pages/Home";
+import MovieDetails from "./pages/MovieDetails";
+import SeriesDetails from "./pages/SeriesDetails";
+import AnimeDetails from "./pages/AnimeDetails";
+import MangaDetails from "./pages/MangaDetails";
+import GameDetails from "./pages/GameDetails";
+import MyList from "./pages/MyList";
+import Browse from "./components/Browse";
 import Nav from "./components/Nav";
 import Footer from "./components/Footer";
 import Backdrop from "./components/Backdrop";
-import Series from "./pages/Series";
-import SeriesDetails from "./pages/SeriesDetails";
-import MangaDetails from "./pages/MangaDetails";
+import ScrollToTop from "./components/ScrollToTop";
+import { SECTIONS } from "./sections";
 
 function App() {
   return (
     <>
       <Backdrop />
+      <ScrollToTop />
       <Nav />
       <main className="pb-20 md:pb-0 md:pl-28">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/movies" element={<Movies />} />
+
+          {/* the key makes each section start with its own tabs and filters */}
+          <Route
+            path="/movies"
+            element={<Browse key="movies" config={SECTIONS.movies} />}
+          />
+          <Route
+            path="/series"
+            element={<Browse key="series" config={SECTIONS.series} />}
+          />
+          <Route
+            path="/anime"
+            element={<Browse key="anime" config={SECTIONS.anime} />}
+          />
+          <Route
+            path="/manga"
+            element={<Browse key="manga" config={SECTIONS.manga} />}
+          />
+          <Route
+            path="/manhwa"
+            element={<Browse key="manhwa" config={SECTIONS.manhwa} />}
+          />
+          <Route
+            path="/manhua"
+            element={<Browse key="manhua" config={SECTIONS.manhua} />}
+          />
+          <Route
+            path="/games"
+            element={<Browse key="games" config={SECTIONS.games} />}
+          />
+
           <Route path="/movies/:id" element={<MovieDetails />} />
-          <Route path="/anime" element={<Anime />} />
+          <Route path="/series/:id" element={<SeriesDetails />} />
           <Route path="/anime/:id" element={<AnimeDetails />} />
-          <Route path="/games" element={<Games />} />
+          <Route path="/manga/:id" element={<MangaDetails />} />
           <Route path="/game/:id" element={<GameDetails />} />
           <Route path="/list" element={<MyList />} />
-          <Route path="/series" element={<Series />} />
-          <Route path="/series/:id" element={<SeriesDetails />} />
-          <Route path="/manga/:id" element={<MangaDetails />} />
         </Routes>
         <Footer />
       </main>

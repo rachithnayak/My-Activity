@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { getGameById } from "../api/rawg";
 import { useList } from "../context/ListContext";
 import { accent } from "../theme";
+import BackLink from "../components/BackLink";
 
 function GameDetails() {
   const { id } = useParams();
@@ -34,9 +35,7 @@ function GameDetails() {
       )}
 
       <div className="relative p-4 md:p-8">
-        <Link to="/games" className="text-sm">
-          ← Back
-        </Link>
+        <BackLink fallback="/games" />
 
         <div className="mt-4 max-w-3xl">
           <h1 className="text-4xl font-bold">{game.title}</h1>

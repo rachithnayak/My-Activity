@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useList } from "../context/ListContext";
 import { accent } from "../theme";
+import BackLink from "../components/BackLink";
 
 const KEY = import.meta.env.VITE_TMDB_KEY;
 
@@ -46,9 +47,7 @@ function MovieDetails() {
 
       {/* content sits on top of the backdrop */}
       <div className="relative p-4 md:p-8">
-        <Link to="/movies" className="text-sm">
-          ← Back
-        </Link>
+        <BackLink fallback="/movies" />
 
         <div className="mt-4 flex flex-col gap-6 md:flex-row">
           <img

@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { getMangaById } from "../api/jikan";
 import { useList } from "../context/ListContext";
 import { accent } from "../theme";
+import BackLink from "../components/BackLink";
 
 function MangaDetails() {
   const { id } = useParams();
@@ -33,9 +34,7 @@ function MangaDetails() {
       )}
 
       <div className="relative p-4 md:p-8">
-        <Link to="/anime" className="text-sm">
-          ← Back
-        </Link>
+        <BackLink fallback="/manga" />
 
         <div className="mt-4 flex flex-col gap-6 md:flex-row">
           <img
