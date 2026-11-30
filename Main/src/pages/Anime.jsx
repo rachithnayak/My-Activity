@@ -61,6 +61,8 @@ function Anime() {
 
   return (
     <div className="p-4">
+      <h1 className="text-4xl font-bold">Anime</h1>
+      <p className="mb-4 text-gray-400">Discover your next anime.</p>
       <input
         className="mb-4 w-full rounded border p-2"
         placeholder="Search anime..."

@@ -9,10 +9,12 @@ import GameDetails from "./pages/GameDetails";
 import Home from "./pages/Home";
 import Nav from "./components/Nav";
 import Footer from "./components/Footer";
+import Backdrop from "./components/Backdrop";
 
 function App() {
   return (
     <>
+      <Backdrop />
       <Nav />
       <main className="pb-20 md:pb-0 md:pl-28">
         <Routes>

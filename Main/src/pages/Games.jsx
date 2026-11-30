@@ -80,17 +80,17 @@ function Games() {
   }
 
   function pickRandom() {
-    console.log("games on screen:", games.length);
     if (games.length === 0) return;
     const pick = games[Math.floor(Math.random() * games.length)];
-    console.log("picked:", pick);
     navigate(`/game/${pick.id}`);
   }
 
   return (
     <div className="p-4">
+      <h1 className="text-4xl font-bold">Games</h1>
+      <p className="mb-4 text-gray-400">Find something worth playing.</p>
       <input
-        className="mb-4 w-full rounded border p-2"
+        className="mb-4 w-full rounded-full border border-white/10 bg-white/5 px-4 py-2"
         placeholder="Search games..."
         value={query}
         onChange={(e) => changeQuery(e.target.value)}

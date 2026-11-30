@@ -8,7 +8,7 @@ function Row({ title, subtitle, items, loading, error, seeAllTo, bar, link }) {
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span className={`h-6 w-1 rounded ${bar}`} />
-          <h2 className="text-2xl font-bold">{title}</h2>
+          <h2 className="font-serif text-3xl font-bold">{title}</h2>
           <span className="hidden text-sm text-gray-400 md:inline">
             {subtitle}
           </span>
