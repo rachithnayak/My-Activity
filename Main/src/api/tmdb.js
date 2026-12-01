@@ -79,7 +79,6 @@ async function discover(kind, { tab, filters = {}, search = "", page = 1 }) {
     if (filters.genre) p.set("with_genres", filters.genre);
     if (filters.language) p.set("with_original_language", filters.language);
 
-    // age ratings only exist for movies in TMDB
     if (isMovie && filters.age) {
       p.set("certification_country", "US");
       if (filters.age === "under18") p.set("certification.lte", "PG-13");

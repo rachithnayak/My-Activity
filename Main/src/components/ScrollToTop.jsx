@@ -6,7 +6,7 @@ function ScrollToTop() {
   const type = useNavigationType();
 
   useEffect(() => {
-    if (type !== "POP") window.scrollTo(0, 0); // new page = start at top
+    if (type !== "POP") window.scrollTo(0, 0);
   }, [pathname, type]);
 
   return null;

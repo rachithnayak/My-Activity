@@ -31,7 +31,7 @@ function Row({
         <div className="flex gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="w-36 shrink-0 animate-pulse md:w-44">
-              <div className="aspect-[2/3] rounded-xl bg-white/10" />
+              <div className="aspect-2/3 rounded-xl bg-white/10" />
               <div className="mt-2 h-3 w-3/4 rounded bg-white/10" />
             </div>
           ))}

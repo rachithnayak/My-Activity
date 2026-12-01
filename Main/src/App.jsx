@@ -23,7 +23,6 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
 
-          {/* the key makes each section start with its own tabs and filters */}
           <Route
             path="/movies"
             element={<Browse key="movies" config={SECTIONS.movies} />}

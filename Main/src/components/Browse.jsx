@@ -55,7 +55,6 @@ function Browse({ config }) {
               page === 1 ? result.items : [...prev, ...result.items],
             );
             setHasMore(result.hasMore);
-            // the banner is picked once, from the first list that loads
             if (showHero && !query) {
               setHero((h) =>
                 h.length
@@ -79,7 +78,6 @@ function Browse({ config }) {
       cancelled = true;
       clearTimeout(timer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig]);
 
   useEffect(() => {
@@ -102,7 +100,6 @@ function Browse({ config }) {
       const v = viewCache.get(key);
       if (v) v.scrollY = window.scrollY;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function reset() {
@@ -144,7 +141,6 @@ function Browse({ config }) {
 
   return (
     <div className="p-4 md:p-8">
-      {/* search first */}
       <input
         className="mb-4 w-full rounded-full border border-white/10 bg-white/5 px-5 py-2.5 backdrop-blur"
         placeholder={`Search ${title.toLowerCase()}...`}
@@ -152,7 +148,6 @@ function Browse({ config }) {
         onChange={(e) => changeQuery(e.target.value)}
       />
 
-      {/* banner, or the switch + title when there is no banner */}
       {heroVisible ? (
         <Hero slides={hero} switcher={switchEl} />
       ) : (

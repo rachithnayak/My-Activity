@@ -11,7 +11,7 @@ function ScrollRow({ children }) {
       const atStart = el.scrollLeft <= 0 && e.deltaY < 0;
       const atEnd =
         el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 && e.deltaY > 0;
-      if (atStart || atEnd) return; // let the page scroll at the ends
+      if (atStart || atEnd) return;
       e.preventDefault();
       el.scrollLeft += e.deltaY;
     }

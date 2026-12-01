@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { getAnimeById, getSimilarKitsu } from "../api/jikan";
+import { getAnimeById, getSimilarKitsu } from "../api/kitsu";
 import { useList } from "../context/ListContext";
 import { accent } from "../theme";
 import BackLink from "../components/BackLink";

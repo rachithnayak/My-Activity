@@ -42,7 +42,6 @@ export async function getGames({
     if (filters.era) p.set("dates", ERAS[filters.era]);
     else if (tab.recent) p.set("dates", `${daysAgo(365)},${today()}`);
 
-    // "Rating 8+" = Metacritic 80+
     if (filters.rating)
       p.set("metacritic", `${Number(filters.rating) * 10},100`);
     if (filters.genre) p.set("genres", filters.genre);
@@ -65,7 +64,6 @@ export async function getGames({
   };
 }
 
-// used by the Home page row
 export async function getPopularGames() {
   const { items } = await getGames({ tab: { ordering: "-added" } });
   return items;
@@ -76,7 +74,6 @@ export async function getGameById(id) {
   if (!res.ok) throw new Error(`RAWG error ${res.status}`);
   const g = await res.json();
 
-  // RAWG puts English first, then "Español" and other languages
   const english = (g.description_raw ?? "").split(/\n\s*Español/)[0].trim();
 
   return {
@@ -94,14 +91,12 @@ export async function getGameById(id) {
 }
 
 export async function getSimilarGames(id) {
-  // 1) same series (DLCs, sequels)
   const series = await fetch(`${BASE}/games/${id}/game-series?key=${KEY}`)
     .then((r) => (r.ok ? r.json() : { results: [] }))
     .catch(() => ({ results: [] }));
 
   let items = (series.results ?? []).map(toItem);
 
-  // 2) not enough? fall back to popular games in the same genre
   if (items.length < 6) {
     const game = await fetch(`${BASE}/games/${id}?key=${KEY}`)
       .then((r) => (r.ok ? r.json() : null))

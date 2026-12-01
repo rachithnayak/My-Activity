@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { useList } from "../context/ListContext";
 
-// each color is written out in full so Tailwind can find it
 const TONES = {
   white: {
     on: "border-white/20 bg-white/10 text-white",
@@ -121,7 +120,6 @@ function Nav() {
               badge={g.to === "/list" ? list.length : 0}
             />
 
-            {/* extra tiles appear under the parent when you are in that section (desktop only) */}
             {inGroup &&
               g.children?.map((c) => (
                 <div key={c.to} className="hidden md:block">

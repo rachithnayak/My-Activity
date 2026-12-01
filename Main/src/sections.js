@@ -1,5 +1,5 @@
 import { getMovies, getSeries } from "./api/tmdb";
-import { getKitsuList } from "./api/jikan";
+import { getKitsuList } from "./api/kitsu";
 import { getGames } from "./api/rawg";
 
 const RED = { pill: "bg-red-600 text-white", btn: "bg-red-600 text-white" };
@@ -16,7 +16,6 @@ const genre = (pairs) => ({
   options: [any("Any genre"), ...opts(pairs)],
 });
 
-// ---- filters shared by several sections
 const RATING = {
   key: "rating",
   options: [
@@ -135,7 +134,6 @@ const GAME_GENRES = [
   ["indie", "Indie"],
 ];
 
-// ---- tabs
 const BASIC_TABS = [
   { id: "popular", label: "Popular" },
   { id: "top", label: "Top Rated" },
@@ -168,7 +166,6 @@ const GAME_TABS = [
   { id: "new", label: "New", ordering: "-released", recent: true },
 ];
 
-// ---- links shown as pills on mobile
 const MOVIE_SWITCH = [
   { to: "/movies", label: "Movies" },
   { to: "/series", label: "Series" },

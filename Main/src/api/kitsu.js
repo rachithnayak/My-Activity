@@ -9,7 +9,6 @@ const YEAR_RANGES = {
   older: "1960..1999",
 };
 
-// Kitsu rating is out of 100 as text ("82.5"), we want out of 10
 function toRating(r) {
   return r ? Number((parseFloat(r) / 10).toFixed(1)) : null;
 }
@@ -69,7 +68,6 @@ export async function getKitsuList({
   };
 }
 
-// used by the Home page row
 export async function getTopAnime() {
   const { items } = await getKitsuList({ type: "anime" });
   return items;
@@ -95,7 +93,7 @@ async function getById(type, id) {
 
 export const getAnimeById = (id) => getById("anime", id);
 export const getMangaById = (id) => getById("manga", id);
-// at the bottom of the file
+
 export async function getSimilarKitsu(type, id) {
   const cats = await fetch(`${BASE}/${type}/${id}/categories?page[limit]=3`, {
     headers: HEADERS,

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import Hero from "../components/Hero";
 import Row from "../components/Row";
-import { getTopAnime } from "../api/jikan";
+import { getTopAnime } from "../api/kitsu";
 import { getPopularGames } from "../api/rawg";
 
 const KEY = import.meta.env.VITE_TMDB_KEY;
@@ -51,7 +51,6 @@ function Home() {
   const anime = useRow(getTopAnime);
   const games = useRow(getPopularGames);
 
-  // slides must live INSIDE Home, after the three useRow lines
   const slides = [movies.items, anime.items, games.items]
     .map((list) => list.find((x) => x.backdrop))
     .filter(Boolean);

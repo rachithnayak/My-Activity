@@ -8,7 +8,7 @@ function DetailsLayout({
   blur = false,
   poster,
   posterAlt = "",
-  wide = false, // ADD THIS
+  wide = false,
   glow = "shadow-red-900/40",
   bar = "bg-red-600",
   link = "text-red-400",
@@ -21,7 +21,6 @@ function DetailsLayout({
 }) {
   return (
     <div className="relative min-h-screen overflow-hidden">
-      {/* backdrop fades out smoothly, so there is no hard line */}
       {backdrop && (
         <img
           className={`absolute inset-x-0 top-0 h-136 w-full object-cover opacity-30 mask-[linear-gradient(to_bottom,black_30%,transparent)] ${
@@ -35,7 +34,6 @@ function DetailsLayout({
       <div className="relative p-4 md:p-8">
         <BackLink fallback={back} />
 
-        {/* top: poster + info */}
         <div className="mt-6 flex flex-col gap-8 md:flex-row">
           {poster && (
             <img
@@ -49,7 +47,6 @@ function DetailsLayout({
           <div className="min-w-0 flex-1">{children}</div>
         </div>
 
-        {/* full-width trailer */}
         {trailer && (
           <section className="mt-12">
             <SectionTitle bar={bar}>Trailer</SectionTitle>
