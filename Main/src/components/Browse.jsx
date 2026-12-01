@@ -1,6 +1,9 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { NavLink, useNavigate, useNavigationType } from "react-router-dom";
+import { useNavigate, useNavigationType } from "react-router-dom";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import Card from "./Card";
+import Hero from "./Hero";
+import SectionSwitch from "./SectionSwitch";
 import { viewCache } from "../viewCache";
 
 function Browse({ config }) {
@@ -14,22 +17,23 @@ function Browse({ config }) {
     switcher = [],
     fetchPage,
     pickOne,
+    hero: showHero,
   } = config;
 
   const navigate = useNavigate();
   const navType = useNavigationType();
-  const saved = viewCache.get(key); // what this page looked like last time
+  const saved = viewCache.get(key);
 
   const [tabId, setTabId] = useState(saved?.tabId ?? tabs[0].id);
   const [values, setValues] = useState(saved?.values ?? {});
   const [query, setQuery] = useState(saved?.query ?? "");
   const [items, setItems] = useState(saved?.items ?? []);
+  const [hero, setHero] = useState(saved?.hero ?? []);
   const [page, setPage] = useState(saved?.page ?? 1);
   const [hasMore, setHasMore] = useState(saved?.hasMore ?? false);
   const [loading, setLoading] = useState(!saved);
   const [error, setError] = useState(null);
 
-  // which request the current items came from, so we don't refetch after coming back
   const sig = JSON.stringify([tabId, values, query, page]);
   const fetchedSig = useRef(saved?.sig ?? null);
 
@@ -50,6 +54,14 @@ function Browse({ config }) {
               page === 1 ? result.items : [...prev, ...result.items],
             );
             setHasMore(result.hasMore);
+            // the banner is picked once, from the first list that loads
+            if (showHero && !query) {
+              setHero((h) =>
+                h.length
+                  ? h
+                  : result.items.filter((x) => x.backdrop).slice(0, 3),
+              );
+            }
             fetchedSig.current = sig;
           })
           .catch((err) => {
@@ -69,13 +81,13 @@ function Browse({ config }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig]);
 
-  // remember this page for when we come back
   useEffect(() => {
     viewCache.set(key, {
       tabId,
       values,
       query,
       items,
+      hero,
       page,
       hasMore,
       sig: fetchedSig.current,
@@ -83,7 +95,6 @@ function Browse({ config }) {
     });
   });
 
-  // restore scroll on Back, and save it when we leave
   useLayoutEffect(() => {
     if (saved && navType === "POP") window.scrollTo(0, saved.scrollY ?? 0);
     return () => {
@@ -124,98 +135,108 @@ function Browse({ config }) {
   }
 
   const activeCount = Object.keys(values).length;
+  const switchEl =
+    switcher.length > 0 ? (
+      <SectionSwitch items={switcher} accent={accent} />
+    ) : null;
+  const heroVisible = showHero && !query && hero.length > 0;
 
   return (
     <div className="p-4 md:p-8">
-      {switcher.length > 0 && (
-        <div className="mb-4 flex flex-wrap gap-2 md:hidden">
-          {switcher.map((s) => (
-            <NavLink
-              key={s.to}
-              to={s.to}
-              className={({ isActive }) =>
-                `rounded-full border px-4 py-1 text-sm ${
-                  isActive ? accent.pill : "border-white/10 text-gray-300"
-                }`
-              }
-            >
-              {s.label}
-            </NavLink>
-          ))}
-        </div>
-      )}
-
-      <h1 className="text-4xl font-bold">{title}</h1>
-      <p className="mb-4 text-gray-400">{subtitle}</p>
-
+      {/* search first */}
       <input
-        className="mb-4 w-full rounded-full border border-white/10 bg-white/5 px-4 py-2"
+        className="mb-4 w-full rounded-full border border-white/10 bg-white/5 px-5 py-2.5 backdrop-blur"
         placeholder={`Search ${title.toLowerCase()}...`}
         value={query}
         onChange={(e) => changeQuery(e.target.value)}
       />
 
+      {/* banner, or the switch + title when there is no banner */}
+      {heroVisible ? (
+        <Hero slides={hero} switcher={switchEl} />
+      ) : (
+        <div className="mb-4">
+          {switchEl && <div className="mb-4">{switchEl}</div>}
+          <h1 className="text-4xl font-bold">{title}</h1>
+          <p className="text-gray-400">{subtitle}</p>
+        </div>
+      )}
+
       {query ? (
         <h2 className="mb-4 text-xl font-bold">Results for "{query}"</h2>
       ) : (
-        <>
-          <div className="mb-3 flex flex-wrap gap-2">
-            {tabs.map((t) => (
+        <div className="mb-6 rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur md:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex rounded-full border border-white/10 bg-black/30 p-1">
+              {tabs.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => changeTab(t.id)}
+                  className={`rounded-full px-4 py-1.5 text-sm transition ${
+                    tabId === t.id
+                      ? accent.pill
+                      : "text-gray-300 hover:text-white"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {pickOne && (
               <button
-                key={t.id}
-                onClick={() => changeTab(t.id)}
-                className={`rounded-full border px-4 py-1 text-sm ${
-                  tabId === t.id ? accent.pill : "border-white/10 text-gray-300"
-                }`}
+                onClick={pickRandom}
+                className={`rounded-full px-5 py-2 text-sm ${accent.btn}`}
               >
-                {t.label}
+                🎲 Pick one for me
               </button>
-            ))}
+            )}
           </div>
 
-          <div className="mb-4 flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+            <span className="mr-1 flex items-center gap-1.5 text-xs uppercase tracking-wider text-gray-400">
+              <SlidersHorizontal size={14} />
+              Filters
+            </span>
+
             {filters.map((f) => (
-              <select
-                key={f.key}
-                value={values[f.key] ?? ""}
-                onChange={(e) => changeFilter(f.key, e.target.value)}
-                className={`rounded-full border px-4 py-1.5 text-sm ${
-                  values[f.key]
-                    ? `border-transparent ${accent.pill}`
-                    : "border-white/10 bg-black text-gray-300"
-                }`}
-              >
-                {f.options.map((o) => (
-                  <option
-                    key={o.value}
-                    value={o.value}
-                    className="bg-black text-white"
-                  >
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+              <div key={f.key} className="relative">
+                <select
+                  value={values[f.key] ?? ""}
+                  onChange={(e) => changeFilter(f.key, e.target.value)}
+                  className={`appearance-none rounded-xl border py-2 pl-3 pr-8 text-sm outline-none transition ${
+                    values[f.key]
+                      ? `border-transparent ${accent.pill}`
+                      : "border-white/10 bg-black/40 text-gray-200 hover:border-white/30"
+                  }`}
+                >
+                  {f.options.map((o) => (
+                    <option
+                      key={o.value}
+                      value={o.value}
+                      className="bg-black text-white"
+                    >
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  size={14}
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 opacity-70"
+                />
+              </div>
             ))}
 
             {activeCount > 0 && (
               <button
                 onClick={clearFilters}
-                className="text-sm text-gray-400 underline"
+                className="rounded-xl border border-white/10 px-3 py-2 text-sm text-gray-300 hover:bg-white/10"
               >
-                Clear filters ({activeCount})
+                ✕ Clear ({activeCount})
               </button>
             )}
           </div>
-        </>
-      )}
-
-      {pickOne && (
-        <button
-          onClick={pickRandom}
-          className={`mb-4 rounded-full px-5 py-2 text-sm ${accent.btn}`}
-        >
-          🎲 Pick one for me
-        </button>
+        </div>
       )}
 
       {error && <p>Could not load: {error}</p>}

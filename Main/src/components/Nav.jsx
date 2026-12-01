@@ -1,59 +1,103 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, Clapperboard, Moon, Gamepad2, Bookmark } from "lucide-react";
+import {
+  Home,
+  Clapperboard,
+  Tv,
+  Moon,
+  BookOpen,
+  Book,
+  Library,
+  Gamepad2,
+  Bookmark,
+} from "lucide-react";
 import { useList } from "../context/ListContext";
 
+// each color is written out in full so Tailwind can find it
+const TONES = {
+  white: {
+    on: "border-white/20 bg-white/10 text-white",
+  },
+  red: {
+    on: "border-red-500/40 bg-red-600/20 text-red-300 shadow-[0_0_20px_rgba(220,38,38,0.25)]",
+  },
+  purple: {
+    on: "border-purple-500/40 bg-purple-600/20 text-purple-300 shadow-[0_0_20px_rgba(124,58,237,0.3)]",
+  },
+  teal: {
+    on: "border-teal-500/40 bg-teal-600/20 text-teal-300 shadow-[0_0_20px_rgba(20,184,166,0.25)]",
+  },
+};
+
 const groups = [
-  { to: "/", label: "Home", Icon: Home, color: "text-white", exact: true },
+  { to: "/", label: "Home", Icon: Home, tone: "white", exact: true },
   {
     to: "/movies",
     label: "Movies",
     Icon: Clapperboard,
-    color: "text-red-400",
-    pill: "bg-red-600 text-white",
-    match: ["/movies", "/series"],
-    children: [
-      { to: "/movies", label: "Movies" },
-      { to: "/series", label: "Series" },
-    ],
+    tone: "red",
+    group: ["/movies", "/series"],
+    children: [{ to: "/series", label: "Series", Icon: Tv }],
   },
   {
     to: "/anime",
     label: "Anime",
     Icon: Moon,
-    color: "text-purple-400",
-    pill: "bg-purple-600 text-white",
-    match: ["/anime", "/manga", "/manhwa", "/manhua"],
+    tone: "purple",
+    group: ["/anime", "/manga", "/manhwa", "/manhua"],
     children: [
-      { to: "/anime", label: "Anime" },
-      { to: "/manga", label: "Manga" },
-      { to: "/manhwa", label: "Manhwa" },
-      { to: "/manhua", label: "Manhua" },
+      { to: "/manga", label: "Manga", Icon: BookOpen },
+      { to: "/manhwa", label: "Manhwa", Icon: Book },
+      { to: "/manhua", label: "Manhua", Icon: Library },
     ],
   },
   {
     to: "/games",
     label: "Games",
     Icon: Gamepad2,
-    color: "text-teal-400",
-    match: ["/game"],
+    tone: "teal",
+    group: ["/game"],
   },
   {
     to: "/list",
     label: "My List",
     Icon: Bookmark,
-    color: "text-white",
-    match: ["/list"],
+    tone: "white",
+    group: ["/list"],
   },
 ];
+
+function Tile({ to, label, Icon, tone, active, small, badge }) {
+  return (
+    <Link
+      to={to}
+      className={`relative flex flex-col items-center gap-1 rounded-2xl text-xs transition md:border ${
+        small ? "md:py-2" : "md:py-3"
+      } px-2 py-2 ${
+        active
+          ? TONES[tone].on
+          : "border-transparent text-gray-400 hover:border-white/10 hover:bg-white/5 hover:text-white"
+      }`}
+    >
+      <Icon size={small ? 18 : 22} />
+      <span>{label}</span>
+      {badge > 0 && (
+        <span className="absolute right-1 top-0 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">
+          {badge}
+        </span>
+      )}
+    </Link>
+  );
+}
 
 function Nav() {
   const { list } = useList();
   const { pathname } = useLocation();
+  const is = (p) => pathname === p || pathname.startsWith(p + "/");
 
   return (
     <nav
       className="fixed bottom-0 left-0 right-0 z-10 flex justify-around border-t border-white/10 bg-black/60 px-2 py-2 text-white backdrop-blur
-                 md:top-0 md:right-auto md:w-28 md:flex-col md:items-stretch md:justify-start md:gap-3 md:overflow-y-auto md:border-r md:border-t-0 md:px-3 md:py-6"
+                 md:top-0 md:right-auto md:w-28 md:flex-col md:items-stretch md:justify-start md:gap-2 md:overflow-y-auto md:border-r md:border-t-0 md:px-3 md:py-6"
     >
       <div className="mb-4 hidden flex-col items-center gap-1 text-red-500 md:flex">
         <span className="text-3xl leading-none">✦</span>
@@ -63,56 +107,34 @@ function Nav() {
       </div>
 
       {groups.map((g) => {
-        const active = g.exact
-          ? pathname === "/"
-          : g.match.some((p) => pathname.startsWith(p));
-        const open = active && g.children;
+        const inGroup = g.exact ? pathname === "/" : g.group?.some(is);
+        const active = g.exact ? pathname === "/" : is(g.to);
 
         return (
-          <div
-            key={g.to}
-            className={`flex flex-col ${
-              open
-                ? "md:rounded-2xl md:border md:border-white/10 md:bg-white/5 md:p-1"
-                : ""
-            }`}
-          >
-            <Link
+          <div key={g.to} className="flex flex-col gap-2">
+            <Tile
               to={g.to}
-              className={`relative flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-xs transition ${
-                active
-                  ? `font-semibold ${g.color} ${open ? "bg-white/10 md:bg-transparent" : "bg-white/10"}`
-                  : "text-gray-400 hover:text-white"
-              }`}
-            >
-              <g.Icon size={22} />
-              <span>{g.label}</span>
+              label={g.label}
+              Icon={g.Icon}
+              tone={g.tone}
+              active={active}
+              badge={g.to === "/list" ? list.length : 0}
+            />
 
-              {g.to === "/list" && list.length > 0 && (
-                <span className="absolute right-1 top-0 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">
-                  {list.length}
-                </span>
-              )}
-            </Link>
-
-            {/* sub-links: desktop only, centered pills inside the card */}
-            {open && (
-              <div className="hidden flex-col gap-1 pb-1 md:flex">
-                {g.children.map((c) => (
-                  <Link
-                    key={c.to}
+            {/* extra tiles appear under the parent when you are in that section (desktop only) */}
+            {inGroup &&
+              g.children?.map((c) => (
+                <div key={c.to} className="hidden md:block">
+                  <Tile
                     to={c.to}
-                    className={`rounded-full px-2 py-1.5 text-center text-xs transition ${
-                      pathname.startsWith(c.to)
-                        ? `font-semibold ${g.pill}`
-                        : "text-gray-300 hover:bg-white/10"
-                    }`}
-                  >
-                    {c.label}
-                  </Link>
-                ))}
-              </div>
-            )}
+                    label={c.label}
+                    Icon={c.Icon}
+                    tone={g.tone}
+                    active={is(c.to)}
+                    small
+                  />
+                </div>
+              ))}
           </div>
         );
       })}

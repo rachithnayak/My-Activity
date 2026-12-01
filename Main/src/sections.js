@@ -207,6 +207,7 @@ export const SECTIONS = {
     tabs: BASIC_TABS,
     filters: [RATING, AGE, genre(MOVIE_GENRES), ERA, LANGUAGE],
     fetchPage: getMovies,
+    hero: true,
   },
   series: {
     key: "series",
@@ -218,6 +219,7 @@ export const SECTIONS = {
     tabs: BASIC_TABS,
     filters: [RATING, genre(TV_GENRES), ERA, LANGUAGE],
     fetchPage: getSeries,
+    hero: true,
   },
   anime: {
     key: "anime",
@@ -229,6 +231,7 @@ export const SECTIONS = {
     tabs: ANIME_TABS,
     filters: KITSU_FILTERS,
     fetchPage: kitsu("anime"),
+    hero: true,
   },
   manga: {
     key: "manga",
@@ -274,5 +277,6 @@ export const SECTIONS = {
     filters: [RATING, AGE, genre(GAME_GENRES), ERA, PLATFORM, MODE],
     fetchPage: getGames,
     pickOne: true,
+    hero: true,
   },
 };
