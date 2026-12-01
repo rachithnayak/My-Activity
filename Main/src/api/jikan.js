@@ -22,9 +22,7 @@ function toItem(a, type) {
     type,
     rating: toRating(a.attributes.averageRating),
     backdrop:
-      a.attributes.coverImage?.large ??
-      a.attributes.posterImage?.large ??
-      null,
+      a.attributes.coverImage?.large ?? a.attributes.posterImage?.large ?? null,
     overview: a.attributes.synopsis,
   };
 }
@@ -40,8 +38,8 @@ export async function getKitsuList({
   page = 1,
 }) {
   const p = new URLSearchParams();
-  p.set("page[limit]", 20);
-  p.set("page[offset]", (page - 1) * 20);
+  p.set("page[limit]", 18);
+  p.set("page[offset]", (page - 1) * 18);
   if (subtype) p.set("filter[subtype]", subtype);
 
   if (search) {

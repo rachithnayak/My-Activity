@@ -33,7 +33,7 @@ export async function getGames({
   search = "",
   page = 1,
 }) {
-  const p = new URLSearchParams({ key: KEY, page, page_size: 20 });
+  const p = new URLSearchParams({ key: KEY, page, page_size: 18 });
 
   if (search) {
     p.set("search", search);

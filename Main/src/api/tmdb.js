@@ -93,7 +93,7 @@ async function discover(kind, { tab, filters = {}, search = "", page = 1 }) {
   const map = isMovie ? movieItem : seriesItem;
 
   return {
-    items: (json.results ?? []).map(map),
+    items: (json.results ?? []).slice(0, 18).map(map),
     hasMore: page < Math.min(json.total_pages ?? 1, 500),
   };
 }
