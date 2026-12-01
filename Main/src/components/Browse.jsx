@@ -5,6 +5,7 @@ import Card from "./Card";
 import Hero from "./Hero";
 import SectionSwitch from "./SectionSwitch";
 import { viewCache } from "../viewCache";
+import { SkeletonCards } from "./Skeleton";
 
 function Browse({ config }) {
   const {
@@ -240,15 +241,15 @@ function Browse({ config }) {
       )}
 
       {error && <p>Could not load: {error}</p>}
-      {loading && page === 1 && <p>Loading...</p>}
       {!loading && !error && items.length === 0 && (
         <p>Nothing found{activeCount > 0 && ". Try clearing a filter."}</p>
       )}
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
         {items.map((it, i) => (
           <Card key={`${it.type}-${it.id}-${i}`} item={it} />
         ))}
+        {loading && <SkeletonCards count={page === 1 ? 18 : 6} />}
       </div>
 
       {items.length > 0 && hasMore && (

@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useList } from "../context/ListContext";
 import { accent } from "../theme";
 import BackLink from "../components/BackLink";
+import { DetailsSkeleton } from "../components/Skeleton";
 
 const KEY = import.meta.env.VITE_TMDB_KEY;
 
@@ -10,30 +11,47 @@ function MovieDetails() {
   const { id } = useParams();
   const [movie, setMovie] = useState(null);
   const [trailer, setTrailer] = useState(null);
+  const [error, setError] = useState(null);
   const { addItem, removeItem, isInList } = useList();
 
   useEffect(() => {
+    setMovie(null);
+    setError(null);
+
     fetch(`https://api.themoviedb.org/3/movie/${id}?api_key=${KEY}`)
-      .then((r) => r.json())
-      .then((data) => setMovie(data));
+      .then((r) => {
+        if (!r.ok) throw new Error(`TMDB error ${r.status}`);
+        return r.json();
+      })
+      .then(setMovie)
+      .catch((err) => setError(err.message));
   }, [id]);
 
   useEffect(() => {
+    setTrailer(null);
+
     fetch(`https://api.themoviedb.org/3/movie/${id}/videos?api_key=${KEY}`)
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : { results: [] }))
       .then((data) => {
         const found = (data.results ?? []).find(
           (v) => v.site === "YouTube" && v.type === "Trailer",
         );
         setTrailer(found ? found.key : null);
-      });
+      })
+      .catch(() => setTrailer(null));
   }, [id]);
 
-  if (!movie) return <p className="p-4">Loading...</p>;
+  if (error)
+    return (
+      <div className="p-4 md:p-8">
+        <BackLink fallback="/movies" />
+        <p className="mt-4">Could not load this movie: {error}</p>
+      </div>
+    );
+  if (!movie) return <DetailsSkeleton />;
 
   return (
     <div className="relative min-h-screen">
-      {/* faded backdrop behind the top of the page */}
       {movie.backdrop_path && (
         <>
           <img
@@ -45,22 +63,29 @@ function MovieDetails() {
         </>
       )}
 
-      {/* content sits on top of the backdrop */}
       <div className="relative p-4 md:p-8">
         <BackLink fallback="/movies" />
 
         <div className="mt-4 flex flex-col gap-6 md:flex-row">
-          <img
-            className="w-56 rounded-2xl border border-white/10 shadow-2xl shadow-red-900/40 md:w-72"
-            src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-            alt={movie.title}
-          />
+          {movie.poster_path ? (
+            <img
+              className="w-56 self-start rounded-2xl border border-white/10 shadow-2xl shadow-red-900/40 md:w-72"
+              src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+              alt={movie.title}
+            />
+          ) : (
+            <div className="flex aspect-[2/3] w-56 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-gray-400 md:w-72">
+              No poster
+            </div>
+          )}
 
           <div className="max-w-2xl">
             <h1 className="text-4xl font-bold">{movie.title}</h1>
             <p className="mt-2">
-              {movie.release_date?.slice(0, 4)} • {movie.runtime} min • ⭐{" "}
-              {movie.vote_average?.toFixed(1)}
+              {movie.release_date?.slice(0, 4)}
+              {movie.runtime > 0 && ` • ${movie.runtime} min`}
+              {movie.vote_average > 0 &&
+                ` • ⭐ ${movie.vote_average.toFixed(1)}`}
             </p>
 
             <div className="mt-3 flex flex-wrap gap-2">
@@ -74,7 +99,9 @@ function MovieDetails() {
               ))}
             </div>
 
-            <p className="mt-4">{movie.overview}</p>
+            <p className="mt-4">
+              {movie.overview || "No description available."}
+            </p>
 
             {isInList(movie.id, "movie") ? (
               <button
@@ -108,7 +135,7 @@ function MovieDetails() {
                 allowFullScreen
               />
             ) : (
-              <p className="mt-6">No trailer available</p>
+              <p className="mt-6 text-gray-400">No trailer available</p>
             )}
           </div>
         </div>
