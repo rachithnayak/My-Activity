@@ -88,4 +88,4 @@ Every API file converts its data into `{ id, title, poster, type, rating }`. Bec
 
 ## Author
 
-[Your name] · [LinkedIn link] · [GitHub link]
+[Rachith Nayak] · [www.linkedin.com/in/rachith-nayak] · [[GitHub link](https://github.com/rachithnayak)]
