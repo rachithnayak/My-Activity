@@ -19,6 +19,7 @@ function Browse({ config }) {
     fetchPage,
     pickOne,
     hero: showHero,
+    heroTab,
   } = config;
 
   const navigate = useNavigate();
@@ -55,13 +56,6 @@ function Browse({ config }) {
               page === 1 ? result.items : [...prev, ...result.items],
             );
             setHasMore(result.hasMore);
-            if (showHero && !query) {
-              setHero((h) =>
-                h.length
-                  ? h
-                  : result.items.filter((x) => x.backdrop).slice(0, 3),
-              );
-            }
             fetchedSig.current = sig;
           })
           .catch((err) => {
@@ -79,6 +73,22 @@ function Browse({ config }) {
       clearTimeout(timer);
     };
   }, [sig]);
+
+  useEffect(() => {
+    if (!showHero || !heroTab || hero.length > 0) return;
+    let cancelled = false;
+
+    fetchPage({ tab: heroTab, filters: {}, search: "", page: 1 })
+      .then((result) => {
+        if (cancelled) return;
+        setHero(result.items.filter((x) => x.backdrop).slice(0, 8));
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     viewCache.set(key, {
