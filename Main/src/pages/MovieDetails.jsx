@@ -3,10 +3,9 @@ import { useParams } from "react-router-dom";
 import { useList } from "../context/ListContext";
 import { accent } from "../theme";
 import BackLink from "../components/BackLink";
+import DetailsLayout from "../components/DetailsLayout";
 import { DetailsSkeleton } from "../components/Skeleton";
 import { getSimilar } from "../api/tmdb";
-import SectionTitle from "../components/SectionTitle";
-import Row from "../components/Row";
 
 const KEY = import.meta.env.VITE_TMDB_KEY;
 
@@ -60,109 +59,73 @@ function MovieDetails() {
   if (!movie) return <DetailsSkeleton />;
 
   return (
-    <div className="relative min-h-screen">
-      {movie.backdrop_path && (
-        <>
-          <img
-            className="absolute inset-0 h-112 w-full object-cover opacity-30"
-            src={`https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`}
-            alt=""
-          />
-          <div className="absolute inset-0 h-112 bg-linear-to-b from-transparent to-[#0a0508]" />
-        </>
-      )}
+    <DetailsLayout
+      back="/movies"
+      backdrop={
+        movie.backdrop_path
+          ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`
+          : null
+      }
+      poster={
+        movie.poster_path
+          ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+          : null
+      }
+      posterAlt={movie.title}
+      trailer={trailer}
+      similar={similar}
+      similarTitle="Similar movies"
+      similarTo="/movies"
+    >
+      <h1 className="text-4xl font-bold md:text-5xl">{movie.title}</h1>
 
-      <div className="relative p-4 md:p-8">
-        <BackLink fallback="/movies" />
+      <p className="mt-3 text-gray-300">
+        {movie.release_date?.slice(0, 4)}
+        {movie.runtime > 0 && ` • ${movie.runtime} min`}
+        {movie.vote_average > 0 && ` • ⭐ ${movie.vote_average.toFixed(1)}`}
+      </p>
 
-        <div className="mt-4 flex flex-col gap-6 md:flex-row">
-          {movie.poster_path ? (
-            <img
-              className="w-56 self-start rounded-2xl border border-white/10 shadow-2xl shadow-red-900/40 md:w-72"
-              src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-              alt={movie.title}
-            />
-          ) : (
-            <div className="flex aspect-2/3 w-56 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-gray-400 md:w-72">
-              No poster
-            </div>
-          )}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {movie.genres?.map((g) => (
+          <span
+            key={g.id}
+            className="rounded-full border border-white/20 px-3 py-1 text-xs"
+          >
+            {g.name}
+          </span>
+        ))}
+      </div>
 
-          <div className="max-w-2xl">
-            <h1 className="text-4xl font-bold">{movie.title}</h1>
-            <p className="mt-2">
-              {movie.release_date?.slice(0, 4)}
-              {movie.runtime > 0 && ` • ${movie.runtime} min`}
-              {movie.vote_average > 0 &&
-                ` • ⭐ ${movie.vote_average.toFixed(1)}`}
-            </p>
+      <p className="mt-6 max-w-3xl text-lg leading-relaxed text-gray-200">
+        {movie.overview || "No description available."}
+      </p>
 
-            <div className="mt-3 flex flex-wrap gap-2">
-              {movie.genres?.map((g) => (
-                <span
-                  key={g.id}
-                  className="rounded-full border border-white/20 px-3 py-1 text-xs"
-                >
-                  {g.name}
-                </span>
-              ))}
-            </div>
-
-            <p className="mt-4">
-              {movie.overview || "No description available."}
-            </p>
-
-            {isInList(movie.id, "movie") ? (
-              <button
-                className="mt-4 rounded-full border px-6 py-2"
-                onClick={() => removeItem(movie.id, "movie")}
-              >
-                ✓ In your list (Remove)
-              </button>
-            ) : (
-              <button
-                className={`mt-4 rounded-full px-6 py-2 text-white ${accent.movie}`}
-                onClick={() =>
-                  addItem({
-                    id: movie.id,
-                    title: movie.title,
-                    poster: movie.poster_path,
-                    type: "movie",
-                    rating: movie.vote_average,
-                  })
-                }
-              >
-                + Add to List
-              </button>
-            )}
-
-            {trailer && (
-              <div className="mt-8">
-                <SectionTitle>Trailer</SectionTitle>
-                <iframe
-                  className="aspect-video w-full rounded-2xl border border-white/10"
-                  src={`https://www.youtube.com/embed/${trailer}`}
-                  title="Trailer"
-                  allowFullScreen
-                />
-              </div>
-            )}
-          </div>
-        </div>
-
-        {similar.length > 0 && (
-          <div className="mt-10">
-            <Row
-              title="Similar movies"
-              seeAllTo="/movies"
-              bar="bg-red-600"
-              link="text-red-400"
-              items={similar}
-            />
-          </div>
+      <div className="mt-8">
+        {isInList(movie.id, "movie") ? (
+          <button
+            className="rounded-full border px-8 py-3"
+            onClick={() => removeItem(movie.id, "movie")}
+          >
+            ✓ In your list (Remove)
+          </button>
+        ) : (
+          <button
+            className={`rounded-full px-8 py-3 text-white ${accent.movie}`}
+            onClick={() =>
+              addItem({
+                id: movie.id,
+                title: movie.title,
+                poster: movie.poster_path,
+                type: "movie",
+                rating: movie.vote_average,
+              })
+            }
+          >
+            + Add to List
+          </button>
         )}
       </div>
-    </div>
+    </DetailsLayout>
   );
 }
 

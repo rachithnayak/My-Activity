@@ -12,7 +12,6 @@ const ERAS = {
   older: "1970-01-01,1999-12-31",
 };
 
-// RAWG scores are 0-5, the rest of the app uses 0-10
 const toTen = (r) => (r ? Number((r * 2).toFixed(1)) : null);
 
 function toItem(g) {
@@ -76,6 +75,10 @@ export async function getGameById(id) {
   const res = await fetch(`${BASE}/games/${id}?key=${KEY}`);
   if (!res.ok) throw new Error(`RAWG error ${res.status}`);
   const g = await res.json();
+
+  // RAWG puts English first, then "Español" and other languages
+  const english = (g.description_raw ?? "").split(/\n\s*Español/)[0].trim();
+
   return {
     id: g.id,
     title: g.name,
@@ -83,7 +86,10 @@ export async function getGameById(id) {
     released: g.released,
     playtime: g.playtime,
     rating: toTen(g.rating),
-    description: g.description_raw,
+    description: english,
+    genres: (g.genres ?? []).map((x) => x.name),
+    platforms: (g.parent_platforms ?? []).map((p) => p.platform.name),
+    website: g.website,
   };
 }
 
@@ -117,4 +123,11 @@ export async function getSimilarGames(id) {
         g.poster && g.id !== Number(id) && !seen.has(g.id) && seen.add(g.id),
     )
     .slice(0, 12);
+}
+
+export async function getScreenshots(id) {
+  const res = await fetch(`${BASE}/games/${id}/screenshots?key=${KEY}`);
+  if (!res.ok) return [];
+  const json = await res.json();
+  return (json.results ?? []).map((s) => s.image).slice(0, 8);
 }
