@@ -6,6 +6,7 @@ import { accent } from "../theme";
 import BackLink from "../components/BackLink";
 import DetailsLayout from "../components/DetailsLayout";
 import { DetailsSkeleton } from "../components/Skeleton";
+import ExpandableText from "../components/ExpandableText";
 
 function SeriesDetails() {
   const { id } = useParams();
@@ -74,9 +75,9 @@ function SeriesDetails() {
         ))}
       </div>
 
-      <p className="mt-6 max-w-3xl text-lg leading-relaxed text-gray-200">
+      <ExpandableText color="text-red-400">
         {show.overview || "No description available."}
-      </p>
+      </ExpandableText>
 
       <div className="mt-8">
         {isInList(show.id, "series") ? (

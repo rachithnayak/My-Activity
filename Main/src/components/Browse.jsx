@@ -167,13 +167,13 @@ function Browse({ config }) {
         <h2 className="mb-4 text-xl font-bold">Results for "{query}"</h2>
       ) : (
         <div className="mb-6 rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur md:p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-full border border-white/10 bg-black/30 p-1">
+          <div className="flex items-center justify-between gap-3">
+            <div className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-full border border-white/10 bg-black/30 p-1">
               {tabs.map((t) => (
                 <button
                   key={t.id}
                   onClick={() => changeTab(t.id)}
-                  className={`rounded-full px-4 py-1.5 text-sm transition ${
+                  className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs transition md:px-4 md:text-sm ${
                     tabId === t.id
                       ? accent.pill
                       : "text-gray-300 hover:text-white"
@@ -187,21 +187,22 @@ function Browse({ config }) {
             {pickOne && (
               <button
                 onClick={pickRandom}
-                className={`rounded-full px-5 py-2 text-sm ${accent.btn}`}
+                className={`shrink-0 rounded-full px-3 py-2 text-xs md:px-5 md:text-sm ${accent.btn}`}
               >
-                🎲 Pick one for me
+                🎲 <span className="hidden md:inline">Pick one for me</span>
+                <span className="md:hidden">Pick</span>
               </button>
             )}
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
-            <span className="mr-1 flex items-center gap-1.5 text-xs uppercase tracking-wider text-gray-400">
+          <div className="no-scrollbar mt-3 flex items-center gap-2 overflow-x-auto border-t border-white/10 pt-3 md:flex-wrap md:overflow-visible">
+            <span className="mr-1 hidden shrink-0 items-center gap-1.5 text-xs uppercase tracking-wider text-gray-400 md:flex">
               <SlidersHorizontal size={14} />
               Filters
             </span>
 
             {filters.map((f) => (
-              <div key={f.key} className="relative">
+              <div key={f.key} className="relative shrink-0">
                 <select
                   value={values[f.key] ?? ""}
                   onChange={(e) => changeFilter(f.key, e.target.value)}
@@ -231,7 +232,7 @@ function Browse({ config }) {
             {activeCount > 0 && (
               <button
                 onClick={clearFilters}
-                className="rounded-xl border border-white/10 px-3 py-2 text-sm text-gray-300 hover:bg-white/10"
+                className="shrink-0 rounded-xl border border-white/10 px-3 py-2 text-sm text-gray-300 hover:bg-white/10"
               >
                 ✕ Clear ({activeCount})
               </button>

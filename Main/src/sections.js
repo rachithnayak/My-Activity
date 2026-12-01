@@ -194,7 +194,8 @@ const kitsu =
       page,
     });
 
-const KITSU_FILTERS = [RATING, AGE, genre(KITSU_GENRES), ERA];
+const ANIME_FILTERS = [RATING, AGE, genre(KITSU_GENRES), ERA];
+const MANGA_FILTERS = [RATING, genre(KITSU_GENRES), ERA];
 
 export const SECTIONS = {
   movies: {
@@ -229,7 +230,7 @@ export const SECTIONS = {
     accent: PURPLE,
     switcher: ANIME_SWITCH,
     tabs: ANIME_TABS,
-    filters: KITSU_FILTERS,
+    filters: ANIME_FILTERS,
     fetchPage: kitsu("anime"),
     hero: true,
   },
@@ -241,7 +242,7 @@ export const SECTIONS = {
     accent: PURPLE,
     switcher: ANIME_SWITCH,
     tabs: MANGA_TABS,
-    filters: KITSU_FILTERS,
+    filters: MANGA_FILTERS,
     fetchPage: kitsu("manga", "manga"),
   },
   manhwa: {
@@ -252,7 +253,7 @@ export const SECTIONS = {
     accent: PURPLE,
     switcher: ANIME_SWITCH,
     tabs: MANGA_TABS,
-    filters: KITSU_FILTERS,
+    filters: MANGA_FILTERS,
     fetchPage: kitsu("manga", "manhwa"),
   },
   manhua: {
@@ -263,7 +264,7 @@ export const SECTIONS = {
     accent: PURPLE,
     switcher: ANIME_SWITCH,
     tabs: MANGA_TABS,
-    filters: KITSU_FILTERS,
+    filters: MANGA_FILTERS,
     fetchPage: kitsu("manga", "manhua"),
   },
   games: {

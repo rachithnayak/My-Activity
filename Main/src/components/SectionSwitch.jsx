@@ -12,7 +12,7 @@ const ICONS = {
 
 function SectionSwitch({ items, accent }) {
   return (
-    <div className="inline-flex max-w-full flex-wrap gap-1 rounded-full border border-white/15 bg-black/50 p-1 backdrop-blur">
+    <div className="no-scrollbar inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-white/15 bg-black/50 p-1 backdrop-blur">
       {items.map((s) => {
         const Icon = ICONS[s.label];
         return (
@@ -20,12 +20,12 @@ function SectionSwitch({ items, accent }) {
             key={s.to}
             to={s.to}
             className={({ isActive }) =>
-              `flex items-center gap-2 rounded-full px-4 py-1.5 text-sm transition ${
+              `flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs transition md:px-4 md:text-sm ${
                 isActive ? accent.pill : "text-gray-300 hover:text-white"
               }`
             }
           >
-            {Icon && <Icon size={16} />}
+            {Icon && <Icon size={16} className="hidden md:block" />}
             {s.label}
           </NavLink>
         );

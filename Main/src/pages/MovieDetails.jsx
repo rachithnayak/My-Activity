@@ -6,6 +6,7 @@ import BackLink from "../components/BackLink";
 import DetailsLayout from "../components/DetailsLayout";
 import { DetailsSkeleton } from "../components/Skeleton";
 import { getSimilar } from "../api/tmdb";
+import ExpandableText from "../components/ExpandableText";
 
 const KEY = import.meta.env.VITE_TMDB_KEY;
 
@@ -96,9 +97,9 @@ function MovieDetails() {
         ))}
       </div>
 
-      <p className="mt-6 max-w-3xl text-lg leading-relaxed text-gray-200">
+      <ExpandableText color="text-red-400">
         {movie.overview || "No description available."}
-      </p>
+      </ExpandableText>
 
       <div className="mt-8">
         {isInList(movie.id, "movie") ? (

@@ -6,6 +6,7 @@ import { accent } from "../theme";
 import BackLink from "../components/BackLink";
 import DetailsLayout from "../components/DetailsLayout";
 import { DetailsSkeleton } from "../components/Skeleton";
+import ExpandableText from "../components/ExpandableText";
 
 function AnimeDetails() {
   const { id } = useParams();
@@ -60,9 +61,9 @@ function AnimeDetails() {
         {anime.rating && ` • ⭐ ${anime.rating}`}
       </p>
 
-      <p className="mt-6 max-w-3xl text-lg leading-relaxed text-gray-200">
+      <ExpandableText>
         {anime.synopsis || "No description available."}
-      </p>
+      </ExpandableText>
 
       <div className="mt-8">
         {isInList(anime.id, "anime") ? (
