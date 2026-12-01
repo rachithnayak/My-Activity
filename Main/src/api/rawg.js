@@ -86,3 +86,35 @@ export async function getGameById(id) {
     description: g.description_raw,
   };
 }
+
+export async function getSimilarGames(id) {
+  // 1) same series (DLCs, sequels)
+  const series = await fetch(`${BASE}/games/${id}/game-series?key=${KEY}`)
+    .then((r) => (r.ok ? r.json() : { results: [] }))
+    .catch(() => ({ results: [] }));
+
+  let items = (series.results ?? []).map(toItem);
+
+  // 2) not enough? fall back to popular games in the same genre
+  if (items.length < 6) {
+    const game = await fetch(`${BASE}/games/${id}?key=${KEY}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    const slug = game?.genres?.[0]?.slug;
+    if (slug) {
+      const more = await getGames({
+        tab: { ordering: "-added" },
+        filters: { genre: slug },
+      });
+      items = [...items, ...more.items];
+    }
+  }
+
+  const seen = new Set();
+  return items
+    .filter(
+      (g) =>
+        g.poster && g.id !== Number(id) && !seen.has(g.id) && seen.add(g.id),
+    )
+    .slice(0, 12);
+}

@@ -81,6 +81,7 @@ async function getById(type, id) {
   const json = await res.json();
   const a = json.data.attributes;
   return {
+    trailer: a.youtubeVideoId ?? null,
     id: Number(json.data.id),
     title: a.canonicalTitle,
     poster: a.posterImage?.large ?? a.posterImage?.medium ?? null,
@@ -94,3 +95,20 @@ async function getById(type, id) {
 
 export const getAnimeById = (id) => getById("anime", id);
 export const getMangaById = (id) => getById("manga", id);
+// at the bottom of the file
+export async function getSimilarKitsu(type, id) {
+  const cats = await fetch(`${BASE}/${type}/${id}/categories?page[limit]=3`, {
+    headers: HEADERS,
+  })
+    .then((r) => (r.ok ? r.json() : { data: [] }))
+    .catch(() => ({ data: [] }));
+
+  const slug = cats.data?.[0]?.attributes?.slug;
+  if (!slug) return [];
+
+  const { items } = await getKitsuList({
+    type,
+    filters: { genre: slug },
+  });
+  return items.filter((x) => x.id !== Number(id) && x.poster).slice(0, 12);
+}

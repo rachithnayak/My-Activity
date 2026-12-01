@@ -1,24 +1,42 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
-import { getMangaById } from "../api/jikan";
+import { useParams } from "react-router-dom";
+import { getMangaById, getSimilarKitsu } from "../api/jikan";
 import { useList } from "../context/ListContext";
 import { accent } from "../theme";
 import BackLink from "../components/BackLink";
+import { DetailsSkeleton } from "../components/Skeleton";
+import Row from "../components/Row";
 
 function MangaDetails() {
   const { id } = useParams();
   const [manga, setManga] = useState(null);
+  const [similar, setSimilar] = useState([]);
   const [error, setError] = useState(null);
   const { addItem, removeItem, isInList } = useList();
 
   useEffect(() => {
+    setManga(null);
+    setError(null);
     getMangaById(id)
       .then(setManga)
       .catch((err) => setError(err.message));
   }, [id]);
 
-  if (error) return <p className="p-4">Could not load manga: {error}</p>;
-  if (!manga) return <p className="p-4">Loading...</p>;
+  useEffect(() => {
+    setSimilar([]);
+    getSimilarKitsu("manga", id)
+      .then(setSimilar)
+      .catch(() => setSimilar([]));
+  }, [id]);
+
+  if (error)
+    return (
+      <div className="p-4 md:p-8">
+        <BackLink fallback="/manga" />
+        <p className="mt-4">Could not load this manga: {error}</p>
+      </div>
+    );
+  if (!manga) return <DetailsSkeleton />;
 
   return (
     <div className="relative min-h-screen overflow-hidden">
@@ -37,11 +55,13 @@ function MangaDetails() {
         <BackLink fallback="/manga" />
 
         <div className="mt-4 flex flex-col gap-6 md:flex-row">
-          <img
-            className="w-56 rounded-2xl border border-white/10 shadow-2xl shadow-purple-900/40 md:w-72"
-            src={manga.poster}
-            alt={manga.title}
-          />
+          {manga.poster && (
+            <img
+              className="w-56 self-start rounded-2xl border border-white/10 shadow-2xl shadow-purple-900/40 md:w-72"
+              src={manga.poster}
+              alt={manga.title}
+            />
+          )}
 
           <div className="max-w-2xl">
             <h1 className="text-4xl font-bold">{manga.title}</h1>
@@ -51,7 +71,9 @@ function MangaDetails() {
               {manga.rating && ` • ⭐ ${manga.rating}`}
             </p>
 
-            <p className="mt-4">{manga.synopsis}</p>
+            <p className="mt-4">
+              {manga.synopsis || "No description available."}
+            </p>
 
             {isInList(manga.id, "manga") ? (
               <button
@@ -78,6 +100,18 @@ function MangaDetails() {
             )}
           </div>
         </div>
+
+        {similar.length > 0 && (
+          <div className="mt-10">
+            <Row
+              title="Similar manga"
+              seeAllTo="/manga"
+              bar="bg-purple-600"
+              link="text-purple-400"
+              items={similar}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

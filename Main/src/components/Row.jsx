@@ -2,7 +2,16 @@ import { Link } from "react-router-dom";
 import Card from "./Card";
 import ScrollRow from "./ScrollRow";
 
-function Row({ title, subtitle, items, loading, error, seeAllTo, bar, link }) {
+function Row({
+  title,
+  subtitle,
+  items,
+  loading = false,
+  error = null,
+  seeAllTo,
+  bar,
+  link,
+}) {
   return (
     <section className="mb-8">
       <div className="mb-3 flex items-center justify-between">

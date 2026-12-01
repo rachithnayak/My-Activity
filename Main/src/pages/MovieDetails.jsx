@@ -4,6 +4,9 @@ import { useList } from "../context/ListContext";
 import { accent } from "../theme";
 import BackLink from "../components/BackLink";
 import { DetailsSkeleton } from "../components/Skeleton";
+import { getSimilar } from "../api/tmdb";
+import SectionTitle from "../components/SectionTitle";
+import Row from "../components/Row";
 
 const KEY = import.meta.env.VITE_TMDB_KEY;
 
@@ -11,13 +14,13 @@ function MovieDetails() {
   const { id } = useParams();
   const [movie, setMovie] = useState(null);
   const [trailer, setTrailer] = useState(null);
+  const [similar, setSimilar] = useState([]);
   const [error, setError] = useState(null);
   const { addItem, removeItem, isInList } = useList();
 
   useEffect(() => {
     setMovie(null);
     setError(null);
-
     fetch(`https://api.themoviedb.org/3/movie/${id}?api_key=${KEY}`)
       .then((r) => {
         if (!r.ok) throw new Error(`TMDB error ${r.status}`);
@@ -29,7 +32,6 @@ function MovieDetails() {
 
   useEffect(() => {
     setTrailer(null);
-
     fetch(`https://api.themoviedb.org/3/movie/${id}/videos?api_key=${KEY}`)
       .then((r) => (r.ok ? r.json() : { results: [] }))
       .then((data) => {
@@ -39,6 +41,13 @@ function MovieDetails() {
         setTrailer(found ? found.key : null);
       })
       .catch(() => setTrailer(null));
+  }, [id]);
+
+  useEffect(() => {
+    setSimilar([]);
+    getSimilar("movie", id)
+      .then(setSimilar)
+      .catch(() => setSimilar([]));
   }, [id]);
 
   if (error)
@@ -74,7 +83,7 @@ function MovieDetails() {
               alt={movie.title}
             />
           ) : (
-            <div className="flex aspect-[2/3] w-56 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-gray-400 md:w-72">
+            <div className="flex aspect-2/3 w-56 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-gray-400 md:w-72">
               No poster
             </div>
           )}
@@ -127,18 +136,31 @@ function MovieDetails() {
               </button>
             )}
 
-            {trailer ? (
-              <iframe
-                className="mt-6 aspect-video w-full rounded-lg"
-                src={`https://www.youtube.com/embed/${trailer}`}
-                title="Trailer"
-                allowFullScreen
-              />
-            ) : (
-              <p className="mt-6 text-gray-400">No trailer available</p>
+            {trailer && (
+              <div className="mt-8">
+                <SectionTitle>Trailer</SectionTitle>
+                <iframe
+                  className="aspect-video w-full rounded-2xl border border-white/10"
+                  src={`https://www.youtube.com/embed/${trailer}`}
+                  title="Trailer"
+                  allowFullScreen
+                />
+              </div>
             )}
           </div>
         </div>
+
+        {similar.length > 0 && (
+          <div className="mt-10">
+            <Row
+              title="Similar movies"
+              seeAllTo="/movies"
+              bar="bg-red-600"
+              link="text-red-400"
+              items={similar}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

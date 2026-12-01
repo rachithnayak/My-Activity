@@ -1,24 +1,43 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
-import { getSeriesById } from "../api/tmdb";
+import { useParams } from "react-router-dom";
+import { getSeriesById, getSimilar } from "../api/tmdb";
 import { useList } from "../context/ListContext";
 import { accent } from "../theme";
 import BackLink from "../components/BackLink";
+import { DetailsSkeleton } from "../components/Skeleton";
+import SectionTitle from "../components/SectionTitle";
+import Row from "../components/Row";
 
 function SeriesDetails() {
   const { id } = useParams();
   const [show, setShow] = useState(null);
+  const [similar, setSimilar] = useState([]);
   const [error, setError] = useState(null);
   const { addItem, removeItem, isInList } = useList();
 
   useEffect(() => {
+    setShow(null);
+    setError(null);
     getSeriesById(id)
       .then(setShow)
       .catch((err) => setError(err.message));
   }, [id]);
 
-  if (error) return <p className="p-4">Could not load series: {error}</p>;
-  if (!show) return <p className="p-4">Loading...</p>;
+  useEffect(() => {
+    setSimilar([]);
+    getSimilar("tv", id)
+      .then(setSimilar)
+      .catch(() => setSimilar([]));
+  }, [id]);
+
+  if (error)
+    return (
+      <div className="p-4 md:p-8">
+        <BackLink fallback="/series" />
+        <p className="mt-4">Could not load this series: {error}</p>
+      </div>
+    );
+  if (!show) return <DetailsSkeleton />;
 
   return (
     <div className="relative min-h-screen">
@@ -37,18 +56,24 @@ function SeriesDetails() {
         <BackLink fallback="/series" />
 
         <div className="mt-4 flex flex-col gap-6 md:flex-row">
-          <img
-            className="w-56 rounded-2xl border border-white/10 shadow-2xl shadow-red-900/40 md:w-72"
-            src={`https://image.tmdb.org/t/p/w500${show.poster}`}
-            alt={show.title}
-          />
+          {show.poster ? (
+            <img
+              className="w-56 self-start rounded-2xl border border-white/10 shadow-2xl shadow-red-900/40 md:w-72"
+              src={`https://image.tmdb.org/t/p/w500${show.poster}`}
+              alt={show.title}
+            />
+          ) : (
+            <div className="flex aspect-2/3 w-56 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-gray-400 md:w-72">
+              No poster
+            </div>
+          )}
 
           <div className="max-w-2xl">
             <h1 className="text-4xl font-bold">{show.title}</h1>
             <p className="mt-2">
               {show.year}
-              {show.seasons && ` • ${show.seasons} seasons`}
-              {show.episodes && ` • ${show.episodes} episodes`}
+              {show.seasons > 0 && ` • ${show.seasons} seasons`}
+              {show.episodes > 0 && ` • ${show.episodes} episodes`}
               {show.rating > 0 && ` • ⭐ ${show.rating.toFixed(1)}`}
             </p>
 
@@ -63,7 +88,9 @@ function SeriesDetails() {
               ))}
             </div>
 
-            <p className="mt-4">{show.overview}</p>
+            <p className="mt-4">
+              {show.overview || "No description available."}
+            </p>
 
             {isInList(show.id, "series") ? (
               <button
@@ -89,18 +116,31 @@ function SeriesDetails() {
               </button>
             )}
 
-            {show.trailer ? (
-              <iframe
-                className="mt-6 aspect-video w-full rounded-lg"
-                src={`https://www.youtube.com/embed/${show.trailer}`}
-                title="Trailer"
-                allowFullScreen
-              />
-            ) : (
-              <p className="mt-6">No trailer available</p>
+            {show.trailer && (
+              <div className="mt-8">
+                <SectionTitle>Trailer</SectionTitle>
+                <iframe
+                  className="aspect-video w-full rounded-2xl border border-white/10"
+                  src={`https://www.youtube.com/embed/${show.trailer}`}
+                  title="Trailer"
+                  allowFullScreen
+                />
+              </div>
             )}
           </div>
         </div>
+
+        {similar.length > 0 && (
+          <div className="mt-10">
+            <Row
+              title="Similar series"
+              seeAllTo="/series"
+              bar="bg-red-600"
+              link="text-red-400"
+              items={similar}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

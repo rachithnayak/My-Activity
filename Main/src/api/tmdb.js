@@ -127,3 +127,16 @@ export async function getSeriesById(id) {
     trailer: trailer ? trailer.key : null,
   };
 }
+
+export async function getSimilar(kind, id) {
+  const res = await fetch(
+    `${BASE}/${kind}/${id}/similar?api_key=${KEY}&page=1`,
+  );
+  if (!res.ok) return [];
+  const json = await res.json();
+  const map = kind === "movie" ? movieItem : seriesItem;
+  return (json.results ?? [])
+    .filter((x) => x.poster_path)
+    .slice(0, 12)
+    .map(map);
+}

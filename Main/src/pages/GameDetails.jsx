@@ -1,28 +1,46 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
-import { getGameById } from "../api/rawg";
+import { useParams } from "react-router-dom";
+import { getGameById, getSimilarGames } from "../api/rawg";
 import { useList } from "../context/ListContext";
 import { accent } from "../theme";
 import BackLink from "../components/BackLink";
+import { DetailsSkeleton } from "../components/Skeleton";
+import SectionTitle from "../components/SectionTitle";
+import Row from "../components/Row";
 
 function GameDetails() {
   const { id } = useParams();
   const [game, setGame] = useState(null);
+  const [similar, setSimilar] = useState([]);
   const [error, setError] = useState(null);
   const { addItem, removeItem, isInList } = useList();
 
   useEffect(() => {
+    setGame(null);
+    setError(null);
     getGameById(id)
       .then(setGame)
       .catch((err) => setError(err.message));
   }, [id]);
 
-  if (error) return <p className="p-4">Could not load game: {error}</p>;
-  if (!game) return <p className="p-4">Loading...</p>;
+  useEffect(() => {
+    setSimilar([]);
+    getSimilarGames(id)
+      .then(setSimilar)
+      .catch(() => setSimilar([]));
+  }, [id]);
+
+  if (error)
+    return (
+      <div className="p-4 md:p-8">
+        <BackLink fallback="/games" />
+        <p className="mt-4">Could not load this game: {error}</p>
+      </div>
+    );
+  if (!game) return <DetailsSkeleton />;
 
   return (
     <div className="relative min-h-screen">
-      {/* faded backdrop (same as before) */}
       {game.poster && (
         <>
           <img
@@ -45,7 +63,9 @@ function GameDetails() {
             {game.rating > 0 && ` • ⭐ ${game.rating}`}
           </p>
 
-          <p className="mt-4 whitespace-pre-line">{game.description}</p>
+          <p className="mt-4 whitespace-pre-line">
+            {game.description || "No description available."}
+          </p>
 
           {isInList(game.id, "game") ? (
             <button
@@ -71,15 +91,29 @@ function GameDetails() {
             </button>
           )}
 
-          {/* the picture shown again, below the text */}
           {game.poster && (
-            <img
-              className="mt-6 w-full max-w-2xl rounded-2xl border border-white/10 shadow-2xl shadow-teal-900/40"
-              src={game.poster}
-              alt={game.title}
-            />
+            <div className="mt-8">
+              <SectionTitle bar="bg-teal-600">Gallery</SectionTitle>
+              <img
+                className="w-full max-w-2xl rounded-2xl border border-white/10 shadow-2xl shadow-teal-900/40"
+                src={game.poster}
+                alt={game.title}
+              />
+            </div>
           )}
         </div>
+
+        {similar.length > 0 && (
+          <div className="mt-10">
+            <Row
+              title="Similar games"
+              seeAllTo="/games"
+              bar="bg-teal-600"
+              link="text-teal-400"
+              items={similar}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

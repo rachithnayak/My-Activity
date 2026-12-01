@@ -1,24 +1,43 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
-import { getAnimeById } from "../api/jikan";
+import { useParams } from "react-router-dom";
+import { getAnimeById, getSimilarKitsu } from "../api/jikan";
 import { useList } from "../context/ListContext";
 import { accent } from "../theme";
 import BackLink from "../components/BackLink";
+import { DetailsSkeleton } from "../components/Skeleton";
+import SectionTitle from "../components/SectionTitle";
+import Row from "../components/Row";
 
 function AnimeDetails() {
   const { id } = useParams();
   const [anime, setAnime] = useState(null);
+  const [similar, setSimilar] = useState([]);
   const [error, setError] = useState(null);
   const { addItem, removeItem, isInList } = useList();
 
   useEffect(() => {
+    setAnime(null);
+    setError(null);
     getAnimeById(id)
       .then(setAnime)
       .catch((err) => setError(err.message));
   }, [id]);
 
-  if (error) return <p className="p-4">Could not load anime: {error}</p>;
-  if (!anime) return <p className="p-4">Loading...</p>;
+  useEffect(() => {
+    setSimilar([]);
+    getSimilarKitsu("anime", id)
+      .then(setSimilar)
+      .catch(() => setSimilar([]));
+  }, [id]);
+
+  if (error)
+    return (
+      <div className="p-4 md:p-8">
+        <BackLink fallback="/anime" />
+        <p className="mt-4">Could not load this anime: {error}</p>
+      </div>
+    );
+  if (!anime) return <DetailsSkeleton />;
 
   return (
     <div className="relative min-h-screen overflow-hidden">
@@ -37,11 +56,13 @@ function AnimeDetails() {
         <BackLink fallback="/anime" />
 
         <div className="mt-4 flex flex-col gap-6 md:flex-row">
-          <img
-            className="w-56 rounded-2xl border border-white/10 shadow-2xl shadow-purple-900/40 md:w-72"
-            src={anime.poster}
-            alt={anime.title}
-          />
+          {anime.poster && (
+            <img
+              className="w-56 self-start rounded-2xl border border-white/10 shadow-2xl shadow-purple-900/40 md:w-72"
+              src={anime.poster}
+              alt={anime.title}
+            />
+          )}
 
           <div className="max-w-2xl">
             <h1 className="text-4xl font-bold">{anime.title}</h1>
@@ -51,7 +72,9 @@ function AnimeDetails() {
               {anime.rating && ` • ⭐ ${anime.rating}`}
             </p>
 
-            <p className="mt-4">{anime.synopsis}</p>
+            <p className="mt-4">
+              {anime.synopsis || "No description available."}
+            </p>
 
             {isInList(anime.id, "anime") ? (
               <button
@@ -76,8 +99,32 @@ function AnimeDetails() {
                 + Add to List
               </button>
             )}
+
+            {anime.trailer && (
+              <div className="mt-8">
+                <SectionTitle bar="bg-purple-600">Trailer</SectionTitle>
+                <iframe
+                  className="aspect-video w-full rounded-2xl border border-white/10"
+                  src={`https://www.youtube.com/embed/${anime.trailer}`}
+                  title="Trailer"
+                  allowFullScreen
+                />
+              </div>
+            )}
           </div>
         </div>
+
+        {similar.length > 0 && (
+          <div className="mt-10">
+            <Row
+              title="Similar anime"
+              seeAllTo="/anime"
+              bar="bg-purple-600"
+              link="text-purple-400"
+              items={similar}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
