@@ -4,7 +4,8 @@ A media discovery and tracking app for **movies, series, anime, manga and games*
 
 **Live demo:** https://my-activity-gules.vercel.app/
 
-![Home](./screenshots/home.png)
+![Home]<img width="1917" height="862" alt="image" src="https://github.com/user-attachments/assets/c15be59e-7fd8-4b91-a259-98f74401512b" />
+
 
 ## Features
 
