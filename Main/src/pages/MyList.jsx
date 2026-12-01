@@ -89,12 +89,12 @@ function MyList() {
               <Link to={`/${path}/${item.id}`}>
                 {src ? (
                   <img
-                    className="aspect-[2/3] w-full rounded-xl border border-white/10 object-cover"
+                    className="aspect-2/3 w-full rounded-xl border border-white/10 object-cover"
                     src={src}
                     alt={item.title}
                   />
                 ) : (
-                  <div className="flex aspect-[2/3] w-full items-center justify-center rounded-xl border border-white/10 bg-white/5 p-2 text-center text-xs text-gray-400">
+                  <div className="flex aspect-2/3 w-full items-center justify-center rounded-xl border border-white/10 bg-white/5 p-2 text-center text-xs text-gray-400">
                     {item.title}
                   </div>
                 )}
